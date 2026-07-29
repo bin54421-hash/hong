@@ -1,0 +1,28 @@
+from abc import ABC, abstractmethod
+
+# 1. 추상 클래스 (미완성 설계도)
+class Animal(ABC):
+    
+    # 일반 메서드 (이미 구현됨)
+    def breathe(self):
+        print("숨을 쉽니다.")
+        
+    # 추상 메서드 (자식이 반드시 구현해야 함)
+    @abstractmethod
+    def sound(self):
+        pass
+
+# 2. 콘크리트 클래스 (완성된 설계도)
+class Dog(Animal):
+    
+    # 부모의 추상 메서드를 완벽하게 구현!
+    def sound(self):
+        print("멍멍!")
+
+
+# 3. 실제 사용
+# animal = Animal()  # 에러! 추상 메서드가 있어서 객체를 만들 수 없음
+
+my_dog = Dog()       # 성공! 모든 메서드가 구현된 콘크리트 클래스이므로 객체 생성 가능
+my_dog.breathe()     # 출력: 숨을 쉽니다.
+my_dog.sound()       # 출력: 멍멍!

@@ -1,0 +1,162 @@
+#import streamlit as st
+import sqlite3
+import pandas as pd
+
+#from src import queries
+#from src.ui import setup_page, page_title,show_database_status, DB_PATH,metric_row
+from src.db import get_connection
+
+
+def create_tables():
+    sql = """
+    CREATE TABLE IF NOT EXISTS production_line (
+        line_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        line_code TEXT NOT NULL UNIQUE,
+        line_name TEXT NOT NULL,
+        description TEXT,
+        is_active INTEGER NOT NULL DEFAULT 1
+    );
+    """
+    with get_connection() as connection:
+        connection.executescript(sql)
+        connection.commit()
+
+if __name__ == "__main__":
+    create_tables()
+    print("라면공장 MES 테이블 생성 완료")
+CREATE TABLE IF NOT EXISTS bom (
+
+        bom_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        product_item_id INTEGER NOT NULL,
+
+        material_item_id INTEGER NOT NULL,
+
+        required_qty REAL NOT NULL,
+
+        unit TEXT NOT NULL,
+
+        is_active INTEGER NOT NULL DEFAULT 1,
+
+        FOREIGN KEY(product_item_id)
+        REFERENCES item(item_id),
+
+        FOREIGN KEY(material_item_id)
+        REFERENCES item(item_id)
+
+    );
+
+
+    CREATE TABLE IF NOT EXISTS material_receipt (
+
+        receipt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        item_id INTEGER NOT NULL,
+
+        lot_id INTEGER,
+
+        receipt_date TEXT NOT NULL,
+
+        supplier_name TEXT,
+
+        receipt_qty REAL NOT NULL,
+
+        unit TEXT NOT NULL,
+
+        status TEXT DEFAULT 'RECEIVED',
+
+        FOREIGN KEY(item_id)
+        REFERENCES item(item_id),
+
+        FOREIGN KEY(lot_id)
+        REFERENCES lot(lot_id)
+
+    );
+
+
+    CREATE TABLE IF NOT EXISTS production_plan (
+
+        plan_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        plan_date TEXT NOT NULL,
+
+        line_id INTEGER NOT NULL,
+
+        product_item_id INTEGER NOT NULL,
+
+        planned_qty REAL NOT NULL,
+
+        status TEXT DEFAULT 'PLANNED',
+
+        FOREIGN KEY(line_id)
+        REFERENCES production_line(line_id),
+
+        FOREIGN KEY(product_item_id)
+        REFERENCES item(item_id)
+
+    );
+
+
+    CREATE TABLE IF NOT EXISTS quality_inspection (
+
+        inspection_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        lot_id INTEGER NOT NULL,
+
+        inspection_date TEXT NOT NULL,
+
+        inspection_type TEXT NOT NULL,
+
+        result TEXT NOT NULL,
+
+        inspector TEXT,
+
+        remark TEXT,
+
+        FOREIGN KEY(lot_id)
+        REFERENCES lot(lot_id)
+
+    );
+
+
+    CREATE TABLE IF NOT EXISTS inventory (
+
+        inventory_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        item_id INTEGER NOT NULL,
+
+        lot_id INTEGER,
+
+        quantity REAL NOT NULL DEFAULT 0,
+
+        unit TEXT NOT NULL,
+
+        location TEXT,
+
+        FOREIGN KEY(item_id)
+        REFERENCES item(item_id),
+
+        FOREIGN KEY(lot_id)
+        REFERENCES lot(lot_id)
+
+    );
+
+
+    CREATE TABLE IF NOT EXISTS shipment (
+
+        shipment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        shipment_date TEXT NOT NULL,
+
+        customer_name TEXT NOT NULL,
+
+        lot_id INTEGER NOT NULL,
+
+        quantity REAL NOT NULL,
+
+        unit TEXT NOT NULL,
+
+        FOREIGN KEY(lot_id)
+        REFERENCES lot(lot_id)
+
+    );
