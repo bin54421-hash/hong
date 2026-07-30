@@ -1073,3 +1073,4 @@ elif admin_menu == "📋 등록 데이터 조회":
         conn.close()
 
         st.dataframe(df, use_container_width=True, hide_index=True)
+#zsd
