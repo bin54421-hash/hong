@@ -10,7 +10,10 @@
                 "-g",
                 "${file}",
                 "-o",
-                "${fileDirname}/${fileBasenameNoExtension}"
+                "${fileDirname}/${fileBasenameNoExtension}",
+                "-lSQLiteCpp",
+                "-lsqlite3"
+                
             ],
             "options": {
                 "cwd": "${fileDirname}"
